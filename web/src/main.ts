@@ -69,6 +69,8 @@ const isDone = (id: string) => Object.hasOwn(progress(), id);
 
 // ------------------------------------------------------------------ course helpers
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 function flatLessons(): LessonMeta[] {
   return state.course?.modules.flatMap((m) => m.lessons) ?? [];
 }
@@ -160,7 +162,14 @@ function updateBelt(): void {
   const done = doneXp(flatLessons());
   el.belt.setAttribute('aria-valuenow', String(done));
   el.belt.setAttribute('aria-valuemax', String(course.totalXp));
-  el.xp.innerHTML = `<strong>${done}</strong> of ${course.totalXp} XP`;
+  // Rank = the highest belt whose module is fully complete.
+  let earned = -1;
+  course.modules.forEach((m, i) => {
+    if (earned === i - 1 && m.lessons.every((l) => isDone(l.id))) earned = i;
+  });
+  const rank = earned >= 0 ? `${beltFor(earned).name} belt` : 'White belt';
+  el.xp.innerHTML = `<strong>${rank}</strong><span>${done} of ${course.totalXp} XP</span>`;
+  el.belt.setAttribute('aria-valuetext', `${rank}, ${done} of ${course.totalXp} XP`);
 }
 
 const GITHUB_MARK =
@@ -197,27 +206,28 @@ function renderAccount(): void {
 function renderSidebar(): void {
   const course = state.course;
   if (!course) return;
+  let n = 0;
   const modules = course.modules
     .map((m, i) => {
       const belt = beltFor(i);
       const done = m.lessons.filter((l) => isDone(l.id)).length;
       const items = m.lessons
-        .map(
-          (l) => `
+        .map((l) => {
+          n++;
+          return `
           <button type="button" class="lesson-btn ${isDone(l.id) ? 'is-done' : ''}" data-lesson="${esc(l.id)}"
-            style="--c:${belt.color};--on:${belt.on}" ${l.id === state.currentId ? 'aria-current="true"' : ''}
+            style="--c:${belt.color}" ${l.id === state.currentId ? 'aria-current="true"' : ''}
             title="${esc(l.summary)}">
-            <span class="dot" aria-hidden="true"></span>
+            <span class="num" aria-hidden="true">${String(n).padStart(2, '0')}</span>
             <span>${esc(l.title)}<span class="sr-only">${isDone(l.id) ? ' (completed)' : ''}</span></span>
-            <span class="xp-tag">${l.xp} XP</span>
-          </button>`,
-        )
+          </button>`;
+        })
         .join('');
       return `
         <section class="mod">
           <h2 class="mod-head" style="--c:${belt.color}">
-            <span class="bar" aria-hidden="true"></span>${esc(m.title)}
-            <span class="count">${done}/${m.lessons.length}</span>
+            <span class="swatch" aria-hidden="true"></span>${esc(m.title)}
+            <span class="count">${done} of ${m.lessons.length}</span>
           </h2>
           ${items}
         </section>`;
@@ -239,7 +249,6 @@ function renderProblem(lesson: LessonResponse | null): void {
       : '<p class="skeleton">Loading the lesson…</p>';
     return;
   }
-  const belt = beltFor(moduleIndexOf(lesson.id));
   const samples = lesson.samplesHtml
     ? `<details class="section samples" open>
          <summary>Sample tests</summary>
@@ -248,17 +257,17 @@ function renderProblem(lesson: LessonResponse | null): void {
        </details>`
     : '';
   const hints = lesson.hints.length
-    ? `<section class="section" id="hints" style="--belt-hint:${belt.color}">${renderHints(lesson)}</section>`
+    ? `<section class="section" id="hints">${renderHints(lesson)}</section>`
     : '';
 
+  const all = flatLessons();
+  const index = all.findIndex((l) => l.id === lesson.id) + 1;
+  const mod = state.course?.modules[moduleIndexOf(lesson.id)];
+  const checks = lesson.kind === 'tests' ? `${lesson.counts.sample + lesson.counts.hidden} tests` : 'checks the output';
   el.problem.innerHTML = `
+    <p class="kicker">Lesson ${index} of ${all.length}${mod ? `, ${esc(mod.title)}` : ''}. ${esc(cap(lesson.difficulty))}, ${lesson.xp} XP, ${checks}.</p>
     <h1>${esc(lesson.title)}</h1>
     <p class="lead">${esc(lesson.summary)}</p>
-    <ul class="facts" aria-label="Lesson facts">
-      <li>${esc(lesson.difficulty[0]?.toUpperCase() + lesson.difficulty.slice(1))}</li>
-      <li>${lesson.xp} XP</li>
-      <li>${lesson.kind === 'tests' ? `${lesson.counts.sample + lesson.counts.hidden} tests` : 'Checks the output'}</li>
-    </ul>
     <div class="prose">${lesson.html}</div>
     ${samples}
     ${hints}`;
@@ -271,14 +280,13 @@ function renderHints(lesson: LessonResponse): string {
     .slice(0, shown)
     .map((h) => `<li>${inlineCode(esc(h))}</li>`)
     .join('');
-  const more =
-    shown < lesson.hints.length
-      ? `<button type="button" class="btn btn-indigo" id="hintBtn">${shown === 0 ? 'Show a hint' : 'Show the next hint'}</button>`
-      : '';
-  return `<h2 class="hints-head">Hints</h2>
-    ${list ? `<ul class="hint-list">${list}</ul>` : ''}
-    ${more}
-    ${shown === 0 ? `<p class="muted" style="margin:8px 0 0;color:var(--ink-2);font-size:14px">${lesson.hints.length} available. Try the task first.</p>` : ''}`;
+  const left = lesson.hints.length - shown;
+  const more = left
+    ? `<p class="hint-more"><button type="button" class="link-btn" id="hintBtn">${shown === 0 ? 'Show a hint' : 'Show the next hint'}</button> ${left === 1 ? '1 left' : `${left} left`}</p>`
+    : '';
+  return `<h2>Stuck?</h2>
+    ${list ? `<ol class="hint-list">${list}</ol>` : ''}
+    ${more}`;
 }
 
 // ------------------------------------------------------------------ console
@@ -299,7 +307,7 @@ function renderConsole(): void {
       lesson?.kind === 'stdout'
         ? 'Run prints what your program outputs. Submit checks it against the expected line.'
         : 'Run checks your code against the sample tests. Submit also runs the hidden ones.'
-    }</p>`;
+    } <kbd>${mod}+Enter</kbd> runs, <kbd>${mod}+Shift+Enter</kbd> submits.</p>`;
     return;
   }
 
