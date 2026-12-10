@@ -1,0 +1,26 @@
+{
+  "title": "Rust Dojo",
+  "tagline": "Learn Rust by solving challenges. Write code, pass real tests, earn XP.",
+  "modules": [
+    {
+      "id": "basics",
+      "title": "The Basics",
+      "lessons": ["hello-rustacean", "variables-and-types", "control-flow", "loops"]
+    },
+    {
+      "id": "ownership",
+      "title": "Ownership & Borrowing",
+      "lessons": ["borrowing-slices", "mutable-references"]
+    },
+    {
+      "id": "data",
+      "title": "Modeling Data",
+      "lessons": ["structs-and-methods", "enums-and-match", "option-and-result"]
+    },
+    {
+      "id": "abstractions",
+      "title": "Collections & Abstractions",
+      "lessons": ["collections-hashmap", "iterators-closures", "traits-and-generics"]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Learn Rust by solving challenges. Write code in the browser, pass real tests, earn belts." />
+    <title>Rust Dojo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231b2236'/%3E%3Crect y='10' width='24' height='4' fill='%23e2b83b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div id="app" data-view="task">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Show lessons" aria-expanded="false" aria-controls="sidebar">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" /></svg>
+        </button>
+        <a class="brand" href="/" aria-label="Rust Dojo home">
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#1b2236" /><rect y="10" width="24" height="4" fill="#e2b83b" /><rect x="14" y="7.5" width="5" height="9" rx="1.5" fill="#dc7f32" /></svg>
+          <span>Rust Dojo</span>
+        </a>
+        <div class="belt-wrap">
+          <div class="belt" id="belt" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1"></div>
+          <div class="xp" id="xp"></div>
+        </div>
+        <div class="account" id="account"></div>
+      </header>
+
+      <div class="layout">
+        <div class="tabs" role="tablist" aria-label="Lesson view">
+          <button role="tab" id="tabTask" aria-selected="true" data-view="task">Task</button>
+          <button role="tab" id="tabCode" aria-selected="false" data-view="code">Code</button>
+        </div>
+
+        <nav class="sidebar" id="sidebar" aria-label="Course lessons"></nav>
+
+        <main class="problem" id="problem" aria-live="polite">
+          <p class="skeleton">Loading the course…</p>
+        </main>
+
+        <section class="workbench" aria-label="Code workbench">
+          <div class="wb-bar">
+            <span class="file" id="fileName">src/lib.rs</span>
+            <button class="btn btn-quiet spacer" id="resetBtn" type="button">Reset code</button>
+            <button class="btn btn-ghost" id="runBtn" type="button">Run</button>
+            <button class="btn btn-primary" id="submitBtn" type="button">Submit</button>
+          </div>
+          <div class="editor-host" id="editor"></div>
+          <div class="console" id="console" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

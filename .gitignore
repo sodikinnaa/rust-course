@@ -1,0 +1,7 @@
+node_modules/
+public/
+src/generated/
+.wrangler/
+.dev.vars
+.env
+*.log
