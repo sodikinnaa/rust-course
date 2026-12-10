@@ -114,6 +114,7 @@ From then on:
 
 - A **pull request** runs typecheck, tests, lesson validation with real `rustc`, and the build.
 - A **push to `main`** runs the same checks and, if they pass, deploys.
+- Until both secrets exist, the deploy job is skipped with a notice instead of failing, so the checks still show green.
 
 To require a human approval before each deploy, add required reviewers to the `production` environment in the repository settings.
 
